@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ميزانيتي | Mon Budget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --fixed: #c2410c;
+      --fixed-light: #ffedd5;
+      --rabat: #7c3aed;
+      --rabat-light: #ede9fe;
+      --income: #15803d;
+      --income-light: #dcfce7;
+      --expense: #b91c1c;
+      --expense-light: #fee2e2;
+      --saving: #b45309;
+      --saving-light: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .app-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.18);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .month-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 10px;
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      border-right: 4px solid var(--primary);
+    }
+    [dir="ltr"] .stat-card {
+      border-right: none;
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card.income { border-color: var(--income); }
+    .stat-card.expense { border-color: var(--expense); }
+    .stat-card.saving { border-color: var(--saving); }
+    .stat-card.balance { border-color: var(--accent); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; direction: ltr; text-align: right; }
+    [dir="ltr"] .stat-val { text-align: left; }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      direction: ltr;
+    }
+    .badge-income { background: var(--income-light); color: var(--income); }
+    .badge-expense { background: var(--expense-light); color: var(--expense); }
+    .badge-fixed { background: var(--fixed-light); color: var(--fixed); }
+    .badge-rabat { background: var(--rabat-light); color: var(--rabat); }
+    .badge-accent { background: #e0f2fe; color: var(--accent); }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-rabat { background: var(--rabat); color: #fff; }
+    .btn-saving { background: var(--saving); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-block { width: 100%; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    /* Budget Item Cards */
+    .budget-item-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .budget-item-card.daily-master {
+      background: linear-gradient(135deg, #f0fdfa, #f8fafc);
+      border-color: #99f6e4;
+    }
+    .periodic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .periodic-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .periodic-box-card {
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .periodic-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .periodic-box-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--fixed);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .periodic-box-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      direction: ltr;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .periodic-box-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bi-title-wrap { flex: 1; min-width: 0; }
+    .bi-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bi-nature {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+    }
+    .bi-nature.periodic { background: var(--fixed-light); color: var(--fixed); }
+    .bi-nature.emergency { background: var(--expense-light); color: var(--expense); }
+
+    .bi-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .bi-metric-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .bi-metric-val { font-size: 0.9rem; font-weight: 800; direction: ltr; margin-top: 2px; }
+
+    .status-zero { color: var(--muted); background: #f1f5f9; border-radius: 6px; padding: 1px 6px; }
+    .status-surplus { color: var(--income); background: var(--income-light); border-radius: 6px; padding: 1px 6px; }
+    .status-deficit { color: var(--expense); background: var(--expense-light); border-radius: 6px; padding: 1px 6px; }
+
+    .bi-actual-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bi-actual-row input {
+      flex: 1;
+      min-width: 130px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 0.94rem; word-break: break-word; }
+    .item-meta { font-size: 0.77rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .item-amount { font-weight: 800; font-size: 0.95rem; direction: ltr; }
+
+    .action-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      border: none;
+      background: #e2e8f0;
+      color: var(--text);
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-btn.del { background: #fee2e2; color: #b91c1c; }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .saving-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .saving-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .saving-box.sub {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-color: #bae6fd;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+    .cal-head { font-size: 0.74rem; font-weight: 800; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day.today { border: 2px solid var(--primary); color: var(--primary); }
+    .cal-day.selected { background: var(--primary); color: #fff; }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--expense);
+      margin-top: 2px;
+    }
+    .cal-day.selected .cal-dot { background: #fff; }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .report-table th, .report-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    [dir="ltr"] .report-table th, [dir="ltr"] .report-table td { text-align: left; }
+    .report-table th { background: #f8fafc; font-weight: 800; color: var(--muted); }
+    .num-cell { direction: ltr; font-weight: 700; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 2px;
+      z-index: 50;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-family: inherit;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 1px;
+    }
+    .nav-item span.ico { font-size: 1.15rem; }
+    .nav-item.active { color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .calc-display {
+      width: 100%;
+      background: #0f172a;
+      color: #38bdf8;
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: left;
+      direction: ltr;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      direction: ltr;
+    }
+    .calc-key {
+      padding: 13px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+    .calc-key.op { background: #e0f2fe; color: #0369a1; }
+    .calc-key.eq { background: var(--primary); color: #fff; }
+    .calc-key.clr { background: #fee2e2; color: #b91c1c; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+  
+    .fb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #fbbf24;
+    }
+    .fb-dot.online {
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+    .fb-dot.error {
+      background: #f87171;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1 class="app-title">💰 <span data-i18n="appTitle">ميزانيتي</span></h1>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openModal('notesModal')" title="المفكرة">📝 <span data-i18n="notesBtn">مفكرة</span></button>
+      <button class="icon-btn" onclick="openModal('calcModal')" title="حاسبة">🧮 <span data-i18n="calcBtn">حاسبة</span></button>
+      <button class="icon-btn" onclick="openModal('firebaseModal'); loadFbInputs();" title="مزامنة Firebase"><span class="fb-dot" id="fbDot"></span> ☁️ <span data-i18n="fbBtn">مزامنة</span></button>
+      <button class="icon-btn" onclick="openModal('backupModal')" title="حفظ">💾 <span data-i18n="syncBtn">حفظ</span></button>
+      <button class="icon-btn" onclick="toggleLang()" id="langBtn">FR</button>
+    </div>
+  </div>
+  <div class="month-bar">
+    <button class="month-btn" onclick="changeMonth(-1)">❮</button>
+    <span id="currentMonthLabel">2026-11</span>
+    <button class="month-btn" onclick="changeMonth(1)">❯</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary-grid">
+    <div class="stat-card income">
+      <div class="stat-label" data-i18n="totalIncome">مجموع المداخيل</div>
+      <div class="stat-val" id="sumIncome" style="color:var(--income)">0.00 DH</div>
+    </div>
+    <div class="stat-card expense">
+      <div class="stat-label" data-i18n="totalExpense">مجموع المصاريف المسجلة</div>
+      <div class="stat-val" id="sumExpense" style="color:var(--expense)">0.00 DH</div>
+    </div>
+    <div class="stat-card balance">
+      <div class="stat-label" data-i18n="netBalance">الرصيد المتبقي</div>
+      <div class="stat-val" id="sumBalance" style="color:var(--accent)">0.00 DH</div>
+    </div>
+    <div class="stat-card saving">
+      <div class="stat-label" data-i18n="totalSaving">إجمالي الادخار المستقل</div>
+      <div class="stat-val" id="sumSaving" style="color:var(--saving)">0.00 DH</div>
+    </div>
+  </div>
+
+  <!-- 1. BUDGET ITEMS -->
+  <section id="view-budget" class="view active">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 <span data-i18n="budgetItemsTitle">بنود الميزانية الشهرية</span></h2>
+        <button class="btn btn-primary btn-sm" onclick="openItemModal()">➕ <span data-i18n="addBudgetItemBtn">إضافة بند</span></button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:0.8rem; font-weight:700;">
+        <span class="badge badge-accent"><span data-i18n="totalAllocatedLbl">المخصص للبنود</span>: <span id="badgeTotalAllocated">0.00 DH</span></span>
+        <span class="badge badge-expense"><span data-i18n="totalActualItemsLbl">المصروف الفعلي للبنود</span>: <span id="badgeTotalActualItems">0.00 DH</span></span>
+      </div>
+      <div id="budgetItemsContainer"></div>
+      <div id="dailyMasterCardContainer" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- 2. DAILY EXPENSES & DAILY CALENDAR -->
+  <section id="view-daily" class="view">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" id="tabBtnDailyList" onclick="switchDailySub('list')">🗓️ <span data-i18n="dailyDetailedTab">المصروف اليومي المفصل</span></button>
+      <button class="sub-tab-btn" id="tabBtnDailyCal" onclick="switchDailySub('cal')">📅 <span data-i18n="dailyCalendarTab">يومية المصروف اليومي</span></button>
+    </div>
+
+    <div id="dailySubList">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🛒 <span data-i18n="addDailyTitle">تسجيل مصروف يومي</span></h2>
+          <span class="badge badge-expense" id="dailyMonthTotalBadge">0.00 DH</span>
+        </div>
+        <form id="dailyForm" onsubmit="saveDailyExpense(event)">
+          <input type="hidden" id="dailyEditId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label data-i18n="amount">المبلغ (DH)</label>
+              <input type="number" step="0.01" min="0" id="dailyAmount" required placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="date">التاريخ</label>
+              <input type="date" id="dailyDate" required />
+            </div>
+            <div class="form-group">
+              <label data-i18n="category">التصنيف</label>
+              <select id="dailyCategory">
+                <option value="food" data-i18n="catFood">تغذية ومواد أساسية</option>
+                <option value="transport" data-i18n="catTransport">نقل وتنقل</option>
+                <option value="health" data-i18n="catHealth">صحة وأدوية</option>
+                <option value="books" data-i18n="catBooks">كتب وثقافة</option>
+                <option value="home" data-i18n="catHome">مستلزمات المنزل</option>
+                <option value="other" data-i18n="catOther">مصاريف أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="details">التفاصيل / البيان</label>
+              <input type="text" id="dailyNote" required data-i18n-ph="phDailyNote" placeholder="مثال: خضر، خبز، مقهى..." />
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary btn-block" id="dailySubmitBtn">➕ <span data-i18n="addBtn">إضافة</span></button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📋 <span data-i18n="dailyListTitle">سجل المصاريف اليومية المفصل</span></h3>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="date" id="filterDailyDate" style="width:auto; padding:4px 7px; font-size:0.8rem;" onchange="renderAll()" />
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('filterDailyDate').value=''; renderAll();">✕</button>
+          </div>
+        </div>
+        <div class="item-list" id="dailyExpenseList"></div>
+      </div>
+    </div>
+
+    <div id="dailySubCal" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📅 <span data-i18n="calTitle">يومية المصروف اليومي</span></h2>
+          <span class="badge badge-expense" id="selectedDayTotalBadge">0.00 DH</span>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px; font-weight:700;">
+          <span data-i18n="selectedDayLbl">اليوم المحدد</span>: <strong id="selectedDayLabel">--</strong>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" data-i18n="dayDailyDetails">المصاريف اليومية في هذا التاريخ</h3>
+        </div>
+        <div class="item-list" id="calendarDayList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. RABAT TRIPS LOG -->
+  <section id="view-rabat" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🚄 <span data-i18n="rabatTitle">سجل رحلات الرباط التفصيلي</span></h2>
+        <span class="badge badge-rabat" id="rabatBadge">0.00 DH</span>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;" data-i18n="rabatHint">
+        تُسجَّل تفاصيل كل رحلة هنا وتُحتسب مرة واحدة فقط ضمن مجموع المصاريف المسجلة في الميزانية العامة.
+      </p>
+      <form id="rabatForm" onsubmit="saveRabatExpense(event)">
+        <input type="hidden" id="rabatEditId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-i18n="amount">المبلغ (DH)</label>
+            <input type="number" step="0.01" min="0" id="rabatAmount" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="date">التاريخ</label>
+            <input type="date" id="rabatDate" required />
+          </div>
+          <div class="form-group">
+            <label data-i18n="rabatType">نوع النفقة</label>
+            <select id="rabatCategory">
+              <option value="train" data-i18n="rabTrain">القطار / الطرامواي / طاكسي</option>
+              <option value="meal" data-i18n="rabMeal">وجبات ومقهى</option>
+              <option value="admin" data-i18n="rabAdmin">وثائق وإجراءات</option>
+              <option value="shopping" data-i18n="rabShop">مشتريات وكتب</option>
+              <option value="other" data-i18n="catOther">مصاريف أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="details">التفاصيل / الرحلة</label>
+            <input type="text" id="rabatNote" required data-i18n-ph="phRabatNote" placeholder="مثال: تذكرة قطار / رحلة رقم 1..." />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-rabat btn-block" id="rabatSubmitBtn">➕ <span data-i18n="addBtn">إضافة</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" data-i18n="rabatLog">تفاصيل مصاريف رحلات الرباط</h3>
+      </div>
+      <div class="item-list" id="rabatList"></div>
+    </div>
+  </section>
+
+  <!-- 4. ANNUAL & PERIODIC EXPENSES (INDEPENDENT BOXES) -->
+  <section id="view-periodic" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔁 <span data-i18n="periodicBoxesTitle">خانات المصاريف السنوية والدورية المستقلة</span></h2>
+        <span class="badge badge-fixed" id="periodicMonthTotalBadge">0.00 DH</span>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;" data-i18n="periodicHint">
+        لكل التزام سنوي أو دوري خانة مستقلة لمتابعة تاريخ الاستحقاق، المبلغ المخصص/المتوقع، والمبلغ الفعلي المدفوع.
+      </p>
+      <div class="periodic-grid" id="periodicFixedBoxesGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">➕ <span data-i18n="addPeriodicTxTitle">تسجيل دفعة سنوية أو دورية</span></h3>
+      </div>
+      <form id="periodicForm" onsubmit="savePeriodicExpense(event)">
+        <input type="hidden" id="periodicEditId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-i18n="periodicSlotLbl">الخانة المستقلة</label>
+            <select id="periodicSlot">
+              <option value="insurance" data-i18n="slotInsurance">التأمين</option>
+              <option value="car_tax" data-i18n="slotCarTax">ضريبة السيارة</option>
+              <option value="inspection" data-i18n="slotInspection">الفحص التقني</option>
+              <option value="vidange" data-i18n="slotVidange">Vidange (تغيير الزيت)</option>
+              <option value="other_periodic" data-i18n="slotOtherPeriodic">التزام سنوي / دوري آخر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="amount">المبلغ (DH)</label>
+            <input type="number" step="0.01" min="0" id="periodicAmount" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="date">تاريخ الأداء</label>
+            <input type="date" id="periodicDate" required />
+          </div>
+          <div class="form-group">
+            <label data-i18n="nextDueLbl">تاريخ الاستحقاق القادم (اختياري)</label>
+            <input type="date" id="periodicNextDue" />
+          </div>
+          <div class="form-group full">
+            <label data-i18n="details">التفاصيل / ملاحظة</label>
+            <input type="text" id="periodicNote" required data-i18n-ph="phPeriodicNote" placeholder="مثال: تأمين السيارة السنوي / vidange 10000 km..." />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary btn-block" id="periodicSubmitBtn">➕ <span data-i18n="addBtn">إضافة</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" data-i18n="periodicLogTitle">سجل المصاريف السنوية والدورية</h3>
+      </div>
+      <div class="item-list" id="periodicList"></div>
+    </div>
+  </section>
+
+  <!-- 5. INCOMES -->
+  <section id="view-incomes" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">💵 <span data-i18n="incomeTitle">إدارة المداخيل</span></h2>
+        <span class="badge badge-income" id="incomeBadge">0.00 DH</span>
+      </div>
+      <form id="incomeForm" onsubmit="saveIncome(event)">
+        <input type="hidden" id="incomeEditId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-i18n="incomeType">نوع الدخل</label>
+            <select id="incomeCategory">
+              <option value="main" data-i18n="incMain">دخل أساسي (راتب / شهري)</option>
+              <option value="extra" data-i18n="incExtra">دخل إضافي / عرضي</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="amount">المبلغ (DH)</label>
+            <input type="number" step="0.01" min="0" id="incomeAmount" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="date">التاريخ</label>
+            <input type="date" id="incomeDate" required />
+          </div>
+          <div class="form-group">
+            <label data-i18n="details">المصدر / البيان</label>
+            <input type="text" id="incomeNote" required data-i18n-ph="phIncNote" placeholder="مثال: راتب الشهر..." />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary btn-block" id="incomeSubmitBtn">➕ <span data-i18n="addBtn">إضافة</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" data-i18n="incomeLog">سجل المداخيل</h3>
+      </div>
+      <div class="item-list" id="incomeList"></div>
+    </div>
+  </section>
+
+  <!-- 6. SAVINGS (TWO INDEPENDENT ACCOUNTS) -->
+  <section id="view-savings" class="view">
+    <div class="saving-boxes">
+      <div class="saving-box">
+        <div class="stat-label" data-i18n="savMainBox">الادخار الرئيسي</div>
+        <div class="stat-val" id="savMainTotal" style="color:var(--saving)">0.00 DH</div>
+      </div>
+      <div class="saving-box sub">
+        <div class="stat-label" data-i18n="savGoalBox">ادخار ذو هدف محدد</div>
+        <div class="stat-val" id="savGoalTotal" style="color:var(--accent)">0.00 DH</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🏦 <span data-i18n="savingTitle">حسابا الادخار المستقلان</span></h2>
+      </div>
+      <form id="savingForm" onsubmit="saveSaving(event)">
+        <input type="hidden" id="savingEditId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-i18n="savingBox">حساب الادخار</label>
+            <select id="savingAccount">
+              <option value="main" data-i18n="savMainBox">الادخار الرئيسي</option>
+              <option value="goal" data-i18n="savGoalBox">ادخار ذو هدف محدد</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="opType">العملية</label>
+            <select id="savingOp">
+              <option value="deposit" data-i18n="deposit">إيداع (+)</option>
+              <option value="withdraw" data-i18n="withdraw">سحب (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="amount">المبلغ (DH)</label>
+            <input type="number" step="0.01" min="0" id="savingAmount" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="date">التاريخ</label>
+            <input type="date" id="savingDate" required />
+          </div>
+          <div class="form-group full">
+            <label data-i18n="details">البيان / اسم الهدف</label>
+            <input type="text" id="savingNote" required data-i18n-ph="phSavNote" placeholder="مثال: ادخار طوارئ / هدف اقتناء..." />
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-saving btn-block" id="savingSubmitBtn">➕ <span data-i18n="addBtn">إضافة</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" data-i18n="savingLog">سجل عمليات الادخار</h3>
+      </div>
+      <div class="item-list" id="savingList"></div>
+    </div>
+  </section>
+
+  <!-- 7. REPORTS -->
+  <section id="view-reports" class="view">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📊 <span data-i18n="monthlyReportTitle">التقرير المالي الشهري</span> (<span id="repMonthLabel">2026-11</span>)</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th data-i18n="repColItem">البند / القسم</th>
+              <th data-i18n="repColAlloc">المخصص</th>
+              <th data-i18n="repColActual">الفعلي</th>
+              <th data-i18n="repColDiff">المتبقي / الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyReportBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📈 <span data-i18n="annualReportTitle">التقرير المالي السنوي</span> (<span id="repYearLabel">2026</span>)</h2>
+      </div>
+      <div class="summary-grid" style="margin-bottom:12px;">
+        <div class="stat-card income">
+          <div class="stat-label" data-i18n="annInc">مداخيل السنة</div>
+          <div class="stat-val" id="annIncomeVal" style="color:var(--income)">0.00 DH</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="stat-label" data-i18n="annExp">مصاريف السنة</div>
+          <div class="stat-val" id="annExpenseVal" style="color:var(--expense)">0.00 DH</div>
+        </div>
+        <div class="stat-card balance">
+          <div class="stat-label" data-i18n="annBal">صافي السنة</div>
+          <div class="stat-val" id="annBalanceVal" style="color:var(--accent)">0.00 DH</div>
+        </div>
+        <div class="stat-card saving">
+          <div class="stat-label" data-i18n="annSav">صافي ادخار السنة</div>
+          <div class="stat-val" id="annSavingVal" style="color:var(--saving)">0.00 DH</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th data-i18n="repMonth">الشهر</th>
+              <th data-i18n="totalIncome">المداخيل</th>
+              <th data-i18n="totalExpense">المصاريف</th>
+              <th data-i18n="netBalance">المتبقي</th>
+            </tr>
+          </thead>
+          <tbody id="annualReportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchView('budget', this)">
+    <span class="ico">📋</span>
+    <span data-i18n="navBudget">البنود</span>
+  </button>
+  <button class="nav-item" onclick="switchView('daily', this)">
+    <span class="ico">🗓️</span>
+    <span data-i18n="navDaily">اليومي</span>
+  </button>
+  <button class="nav-item" onclick="switchView('rabat', this)">
+    <span class="ico">🚄</span>
+    <span data-i18n="navRabat">الرباط</span>
+  </button>
+  <button class="nav-item" onclick="switchView('periodic', this)">
+    <span class="ico">🔁</span>
+    <span data-i18n="navPeriodic">الدورية</span>
+  </button>
+  <button class="nav-item" onclick="switchView('incomes', this)">
+    <span class="ico">💵</span>
+    <span data-i18n="navInc">المداخيل</span>
+  </button>
+  <button class="nav-item" onclick="switchView('savings', this)">
+    <span class="ico">🏦</span>
+    <span data-i18n="navSav">الادخار</span>
+  </button>
+  <button class="nav-item" onclick="switchView('reports', this)">
+    <span class="ico">📊</span>
+    <span data-i18n="navReports">التقارير</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="itemModal" onclick="if(event.target===this) closeModal('itemModal')">
+  <div class="modal-box">
+    <div class="card-header">
+      <h3 class="card-title" id="itemModalTitle">➕ <span data-i18n="addBudgetItemBtn">إضافة بند</span></h3>
+      <button class="mini-btn del" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <form id="budgetItemForm" onsubmit="saveBudgetItem(event)">
+      <input type="hidden" id="biEditId" />
+      <div class="form-grid">
+        <div class="form-group full">
+          <label data-i18n="biNameLbl">اسم البند</label>
+          <input type="text" id="biName" required data-i18n-ph="phBiName" placeholder="مثال: كراء، ماء وكهرباء، كتب..." />
+        </div>
+        <div class="form-group">
+          <label data-i18n="biAllocLbl">المبلغ المخصص له (DH)</label>
+          <input type="number" step="0.01" min="0" id="biAllocated" required placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="biActualLbl">المبلغ المخصص له فعلياً (DH)</label>
+          <input type="number" step="0.01" min="0" id="biActual" value="0" placeholder="0.00" />
+        </div>
+        <div class="form-group full">
+          <label data-i18n="biNatureLbl">طبيعة البند ودوريته</label>
+          <select id="biNature">
+            <option value="monthly" data-i18n="natMonthly">بند شهري معتاد</option>
+            <option value="periodic" data-i18n="natPeriodic">مصروف دوري (فصلي / سنوي)</option>
+            <option value="emergency" data-i18n="natEmergency">مصروف طارئ / استثنائي</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="saveBtn">حفظ البند</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="notesModal" onclick="if(event.target===this) closeModal('notesModal')">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="card-header">
+      <h3 class="card-title">📝 <span data-i18n="notebookTitle">المفكرة الشخصية والمالية</span></h3>
+      <button class="mini-btn del" onclick="closeModal('notesModal')">✕</button>
+    </div>
+    <form id="noteForm" onsubmit="saveNote(event)" style="margin-bottom:12px;">
+      <input type="hidden" id="noteEditId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label data-i18n="noteTypeLbl">نوع الملاحظة</label>
+          <select id="noteType">
+            <option value="financial" data-i18n="noteFin">مالية</option>
+            <option value="personal" data-i18n="notePer">شخصية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="date">التاريخ</label>
+          <input type="date" id="noteDate" required />
+        </div>
+        <div class="form-group full">
+          <label data-i18n="noteTextLbl">المحتوى</label>
+          <textarea id="noteText" required data-i18n-ph="phNoteText" placeholder="اكتب ملاحظتك أو تذكيرك هنا..."></textarea>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary btn-block" id="noteSubmitBtn">➕ <span data-i18n="addNoteBtn">حفظ الملاحظة</span></button>
+        </div>
+      </div>
+    </form>
+    <div class="item-list" id="notesList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="calcModal" onclick="if(event.target===this) closeModal('calcModal')">
+  <div class="modal-box">
+    <div class="card-header">
+      <h3 class="card-title">🧮 <span data-i18n="calcBtn">حاسبة</span></h3>
+      <button class="mini-btn del" onclick="closeModal('calcModal')">✕</button>
+    </div>
+    <div class="calc-display" id="calcDisplay">0</div>
+    <div class="calc-keys">
+      <button class="calc-key clr" onclick="calcClear()">C</button>
+      <button class="calc-key op" onclick="calcAppend('/')">÷</button>
+      <button class="calc-key op" onclick="calcAppend('*')">×</button>
+      <button class="calc-key op" onclick="calcBack()">⌫</button>
+      <button class="calc-key" onclick="calcAppend('7')">7</button>
+      <button class="calc-key" onclick="calcAppend('8')">8</button>
+      <button class="calc-key" onclick="calcAppend('9')">9</button>
+      <button class="calc-key op" onclick="calcAppend('-')">-</button>
+      <button class="calc-key" onclick="calcAppend('4')">4</button>
+      <button class="calc-key" onclick="calcAppend('5')">5</button>
+      <button class="calc-key" onclick="calcAppend('6')">6</button>
+      <button class="calc-key op" onclick="calcAppend('+')">+</button>
+      <button class="calc-key" onclick="calcAppend('1')">1</button>
+      <button class="calc-key" onclick="calcAppend('2')">2</button>
+      <button class="calc-key" onclick="calcAppend('3')">3</button>
+      <button class="calc-key eq" onclick="calcEval()">=</button>
+      <button class="calc-key" style="grid-column:span 2" onclick="calcAppend('0')">0</button>
+      <button class="calc-key" onclick="calcAppend('.')">.</button>
+      <button class="calc-key op" onclick="useCalcResult()" title="إدراج النتيجة">📥</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
+  <div class="modal-box">
+    <div class="card-header">
+      <h3 class="card-title">💾 <span data-i18n="backupTitle">حفظ البيانات وحمايتها</span></h3>
+      <button class="mini-btn del" onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-top:0;" data-i18n="backupDesc">
+      جميع بياناتك محفوظة تلقائياً على جهازك. يمكنك تصدير نسخة احتياطية أو استيرادها أو نسخ بنود الشهر إلى شهر جديد.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary btn-block" onclick="exportData()">⬇️ <span data-i18n="exportBtn">تصدير نسخة احتياطية (JSON)</span></button>
+      <label class="btn btn-outline btn-block" style="cursor:pointer;">
+        ⬆️ <span data-i18n="importBtn">استيراد نسخة احتياطية</span>
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
+      </label>
+      <button class="btn btn-outline btn-block" onclick="copyPrevMonthItems()">📋 <span data-i18n="copyPrevBtn">نسخ هيكل البنود من الشهر السابق (بمصروف 0)</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const i18n = {
+    ar: {
+      appTitle: "ميزانيتي",
+      notesBtn: "مفكرة",
+      calcBtn: "حاسبة",
+      syncBtn: "حفظ",
+      fbBtn: "مزامنة",
+      fbModalTitle: "المزامنة التلقائية عبر Firebase",
+      fbModalDesc: "أدخل إعدادات مشروع Firebase مرة واحدة، وستظهر أي إضافة أو تعديل تلقائياً على الحاسوبين والهاتفين الآخرين مع حفظ محلي احتياطي.",
+      fbConnectBtn: "حفظ وتشغيل المزامنة الفورية",
+      fbPushNowBtn: "رفع الآن",
+      fbDisconnectBtn: "فصل",
+      totalIncome: "مجموع المداخيل",
+      totalExpense: "مجموع المصاريف المسجلة",
+      netBalance: "الرصيد المتبقي",
+      totalSaving: "إجمالي الادخار المستقل",
+      budgetItemsTitle: "بنود الميزانية الشهرية",
+      addBudgetItemBtn: "إضافة بند",
+      totalAllocatedLbl: "مجموع المخصص للبنود",
+      totalActualItemsLbl: "مجموع الفعلي للبنود",
+      biNameLbl: "اسم البند",
+      biAllocLbl: "المبلغ المخصص له (DH)",
+      biActualLbl: "المبلغ الفعلي المسجل (DH)",
+      biNatureLbl: "طبيعة البند ودوريته",
+      natMonthly: "بند شهري معتاد",
+      natPeriodic: "مصروف دوري",
+      natEmergency: "مصروف طارئ",
+      saveBtn: "حفظ البند",
+      colAllocated: "المخصص",
+      colActual: "الفعلي",
+      colRemaining: "المتبقي",
+      statusZero: "صفر (متوازن)",
+      statusSurplus: "فائض",
+      statusDeficit: "عجز",
+      actualInputLbl: "المصروف الفعلي:",
+      dailyMasterTitle: "المصروف اليومي طيلة الشهر (ملخص تلقائي)",
+      dailyMasterDesc: "مجموع ما صُرف يومياً خلال هذا الشهر من خانة المصروف اليومي المفصل:",
+      openDailyBtn: "فتح المصروف اليومي واليومية",
+      dailyDetailedTab: "المصروف اليومي المفصل",
+      dailyCalendarTab: "يومية المصروف اليومي",
+      addDailyTitle: "تسجيل مصروف يومي",
+      dailyListTitle: "سجل المصاريف اليومية المفصل",
+      calTitle: "يومية المصروف اليومي",
+      selectedDayLbl: "اليوم المحدد",
+      dayDailyDetails: "المصاريف اليومية في هذا التاريخ",
+      rabatTitle: "سجل رحلات الرباط التفصيلي",
+      rabatHint: "تُسجَّل تفاصيل كل رحلة هنا وتُحتسب مرة واحدة فقط ضمن مجموع المصاريف المسجلة في الميزانية العامة.",
+      rabatType: "نوع النفقة",
+      rabatLog: "تفاصيل مصاريف رحلات الرباط",
+      incomeTitle: "إدارة المداخيل",
+      incomeType: "نوع الدخل",
+      incomeLog: "سجل المداخيل",
+      savMainBox: "الادخار الرئيسي",
+      savGoalBox: "ادخار ذو هدف محدد",
+      savingTitle: "حسابا الادخار المستقلان",
+      savingBox: "حساب الادخار",
+      opType: "العملية",
+      deposit: "إيداع (+)",
+      withdraw: "سحب (-)",
+      savingLog: "سجل عمليات الادخار",
+      monthlyReportTitle: "التقرير المالي الشهري",
+      annualReportTitle: "التقرير المالي السنوي",
+      repColItem: "البند / القسم",
+      repColAlloc: "المخصص",
+      repColActual: "الفعلي",
+      repColDiff: "المتبقي / الحالة",
+      annInc: "مداخيل السنة",
+      annExp: "مصاريف السنة",
+      annBal: "صافي السنة",
+      annSav: "صافي ادخار السنة",
+      repMonth: "الشهر",
+      periodicBoxesTitle: "خانات المصاريف السنوية والدورية المستقلة",
+      periodicHint: "لكل التزام سنوي أو دوري خانة مستقلة لمتابعة تاريخ الاستحقاق، المبلغ المخصص/المتوقع، والمبلغ الفعلي المدفوع.",
+      addPeriodicTxTitle: "تسجيل دفعة سنوية أو دورية",
+      periodicSlotLbl: "الخانة المستقلة",
+      slotInsurance: "التأمين",
+      slotCarTax: "ضريبة السيارة",
+      slotInspection: "الفحص التقني",
+      slotVidange: "Vidange (تغيير الزيت)",
+      slotOtherPeriodic: "التزام سنوي / دوري آخر",
+      nextDueLbl: "تاريخ الاستحقاق القادم (اختياري)",
+      phPeriodicNote: "مثال: تأمين السيارة السنوي / vidange 10000 km...",
+      periodicLogTitle: "سجل المصاريف السنوية والدورية",
+      dueLbl: "الاستحقاق القادم",
+      noDueLbl: "غير محدد",
+      plannedTargetLbl: "المخصص السنوي/الدوري",
+      paidInMonthLbl: "المدفوع في الشهر",
+      paidAllTimeLbl: "الإجمالي المدفوع",
+      setTargetBtn: "تحديد المخصص",
+      navBudget: "البنود",
+      navDaily: "اليومي",
+      navRabat: "الرباط",
+      navPeriodic: "الدورية",
+      navInc: "المداخيل",
+      navSav: "الادخار",
+      navReports: "التقارير",
+      amount: "المبلغ (DH)",
+      date: "التاريخ",
+      category: "التصنيف",
+      details: "التفاصيل / البيان",
+      addBtn: "إضافة",
+      updateBtn: "حفظ التعديل",
+      catFood: "تغذية ومواد أساسية",
+      catTransport: "نقل وتنقل",
+      catHealth: "صحة وأدوية",
+      catBooks: "كتب وثقافة",
+      catHome: "مستلزمات المنزل",
+      catOther: "مصاريف أخرى",
+      rabTrain: "القطار / الطرامواي / طاكسي",
+      rabMeal: "وجبات ومقهى",
+      rabAdmin: "وثائق وإجراءات",
+      rabShop: "مشتريات وكتب",
+      incMain: "دخل أساسي (راتب / شهري)",
+      incExtra: "دخل إضافي / عرضي",
+      phBiName: "مثال: كراء، فواتير، كتب...",
+      phDailyNote: "مثال: خضر، خبز، مقهى...",
+      phRabatNote: "مثال: تذكرة قطار / رحلة رقم 1...",
+      phIncNote: "مثال: راتب الشهر...",
+      phSavNote: "مثال: ادخار طوارئ / هدف اقتناء...",
+      emptyItemsMsg: "لائحة البنود فارغة حالياً. اضغط على «إضافة بند» لإنشاء أول بند في ميزانيتك.",
+      emptyMsg: "لا توجد عمليات مسجلة في هذه الفترة.",
+      confirmDel: "هل أنت متأكد من الحذف؟",
+      notebookTitle: "المفكرة الشخصية والمالية",
+      noteTypeLbl: "نوع الملاحظة",
+      noteFin: "مالية",
+      notePer: "شخصية",
+      noteTextLbl: "المحتوى",
+      phNoteText: "اكتب ملاحظتك أو تذكيرك هنا...",
+      addNoteBtn: "حفظ الملاحظة",
+      backupTitle: "حفظ البيانات وحمايتها",
+      backupDesc: "جميع بياناتك محفوظة تلقائياً على جهازك. يمكنك تصدير نسخة احتياطية أو استيرادها أو نسخ بنود الشهر إلى شهر جديد.",
+      exportBtn: "تصدير نسخة احتياطية (JSON)",
+      importBtn: "استيراد نسخة احتياطية",
+      copyPrevBtn: "نسخ هيكل البنود من الشهر السابق (بمصروف 0)"
+    },
+    fr: {
+      appTitle: "Mon Budget",
+      notesBtn: "Notes",
+      calcBtn: "Calcul",
+      syncBtn: "Sauver",
+      fbBtn: "Sync",
+      fbModalTitle: "Synchronisation Auto via Firebase",
+      fbModalDesc: "Configurez Firebase une seule fois : toute modification s’affiche automatiquement sur vos autres appareils.",
+      fbConnectBtn: "Enregistrer & activer la sync",
+      fbPushNowBtn: "Envoyer",
+      fbDisconnectBtn: "Déconnecter",
+      totalIncome: "Total Revenus",
+      totalExpense: "Dépenses Enregistrées",
+      netBalance: "Solde Restant",
+      totalSaving: "Épargne Indépendante",
+      budgetItemsTitle: "Postes Budgétaires Mensuels",
+      addBudgetItemBtn: "Ajouter un poste",
+      totalAllocatedLbl: "Total Alloué",
+      totalActualItemsLbl: "Total Réel Postes",
+      biNameLbl: "Nom du poste",
+      biAllocLbl: "Montant alloué (DH)",
+      biActualLbl: "Montant réel dépensé (DH)",
+      biNatureLbl: "Nature et périodicité",
+      natMonthly: "Poste mensuel habituel",
+      natPeriodic: "Dépense périodique",
+      natEmergency: "Dépense imprévue / urgence",
+      saveBtn: "Enregistrer le poste",
+      colAllocated: "Alloué",
+      colActual: "Réel",
+      colRemaining: "Reste",
+      statusZero: "Zéro (Équilibré)",
+      statusSurplus: "Excédent",
+      statusDeficit: "Déficit",
+      actualInputLbl: "Dépense réelle :",
+      dailyMasterTitle: "Dépenses quotidiennes du mois (Total auto)",
+      dailyMasterDesc: "Total dépensé au quotidien ce mois-ci depuis le journal quotidien :",
+      openDailyBtn: "Ouvrir Dépenses Quotidiennes & Agenda",
+      dailyDetailedTab: "Dépenses Quotidiennes",
+      dailyCalendarTab: "Agenda Quotidien",
+      addDailyTitle: "Enregistrer une dépense quotidienne",
+      dailyListTitle: "Journal détaillé des dépenses quotidiennes",
+      calTitle: "Agenda des dépenses quotidiennes",
+      selectedDayLbl: "Jour sélectionné",
+      dayDailyDetails: "Dépenses quotidiennes de ce jour",
+      rabatTitle: "Journal Détaillé Voyages Rabat",
+      rabatHint: "Les détails de chaque voyage sont enregistrés ici et comptabilisés une seule fois dans le budget global.",
+      rabatType: "Type de dépense",
+      rabatLog: "Détails des frais Rabat",
+      incomeTitle: "Gestion des Revenus",
+      incomeType: "Type de revenu",
+      incomeLog: "Historique des revenus",
+      savMainBox: "Épargne Principale",
+      savGoalBox: "Épargne à Objectif",
+      savingTitle: "Deux Comptes d'Épargne Indépendants",
+      savingBox: "Compte d'épargne",
+      opType: "Opération",
+      deposit: "Dépôt (+)",
+      withdraw: "Retrait (-)",
+      savingLog: "Mouvements d'épargne",
+      monthlyReportTitle: "Rapport Financier Mensuel",
+      annualReportTitle: "Rapport Financier Annuel",
+      repColItem: "Poste / Section",
+      repColAlloc: "Alloué",
+      repColActual: "Réel",
+      repColDiff: "Reste / État",
+      annInc: "Revenus Annuels",
+      annExp: "Dépenses Annuelles",
+      annBal: "Solde Annuel",
+      annSav: "Épargne Nette Annuelle",
+      repMonth: "Mois",
+      periodicBoxesTitle: "Cases Indépendantes Dépenses Annuelles & Périodiques",
+      periodicHint: "Chaque engagement annuel ou périodique dispose d'une case dédiée pour suivre l'échéance, le montant prévu et le payé.",
+      addPeriodicTxTitle: "Enregistrer un paiement annuel ou périodique",
+      periodicSlotLbl: "Case indépendante",
+      slotInsurance: "Assurance",
+      slotCarTax: "Vignette / Taxe voiture",
+      slotInspection: "Visite technique",
+      slotVidange: "Vidange",
+      slotOtherPeriodic: "Autre charge annuelle / périodique",
+      nextDueLbl: "Prochaine échéance (optionnel)",
+      phPeriodicNote: "Ex: Assurance annuelle / Vidange 10000 km...",
+      periodicLogTitle: "Historique des dépenses annuelles & périodiques",
+      dueLbl: "Prochaine échéance",
+      noDueLbl: "Non définie",
+      plannedTargetLbl: "Montant prévu",
+      paidInMonthLbl: "Payé ce mois",
+      paidAllTimeLbl: "Total payé",
+      setTargetBtn: "Définir prévu",
+      navBudget: "Postes",
+      navDaily: "Quotidien",
+      navRabat: "Rabat",
+      navPeriodic: "Périodique",
+      navInc: "Revenus",
+      navSav: "Épargne",
+      navReports: "Rapports",
+      amount: "Montant (DH)",
+      date: "Date",
+      category: "Catégorie",
+      details: "Détails / Libellé",
+      addBtn: "Ajouter",
+      updateBtn: "Mettre à jour",
+      catFood: "Alimentation & Courses",
+      catTransport: "Transport",
+      catHealth: "Santé & Pharmacie",
+      catBooks: "Livres & Culture",
+      catHome: "Maison",
+      catOther: "Autres dépenses",
+      rabTrain: "Train / Tramway / Taxi",
+      rabMeal: "Repas & Café",
+      rabAdmin: "Documents & Démarches",
+      rabShop: "Achats & Livres",
+      incMain: "Revenu Principal (Salaire)",
+      incExtra: "Revenu Supplémentaire",
+      phBiName: "Ex: Loyer, Factures, Livres...",
+      phDailyNote: "Ex: Légumes, pain, café...",
+      phRabatNote: "Ex: Billet train / Voyage 1...",
+      phIncNote: "Ex: Salaire du mois...",
+      phSavNote: "Ex: Épargne urgence / Objectif...",
+      emptyItemsMsg: "La liste des postes est vide. Cliquez sur « Ajouter un poste » pour commencer.",
+      emptyMsg: "Aucune opération enregistrée pour cette période.",
+      confirmDel: "Voulez-vous vraiment supprimer cet élément ?",
+      notebookTitle: "Carnet Personnel et Financier",
+      noteTypeLbl: "Type de note",
+      noteFin: "Financière",
+      notePer: "Personnelle",
+      noteTextLbl: "Contenu",
+      phNoteText: "Écrivez votre note ou rappel ici...",
+      addNoteBtn: "Enregistrer la note",
+      backupTitle: "Sauvegarde et Protection",
+      backupDesc: "Vos données sont sauvegardées automatiquement. Exportez ou importez une sauvegarde JSON.",
+      exportBtn: "Exporter sauvegarde (JSON)",
+      importBtn: "Importer sauvegarde",
+      copyPrevBtn: "Copier la structure des postes du mois précédent"
+    }
+  };
+
+  const STORAGE_KEY = 'mizaniyati_v2_data';
+  const PERIODIC_SLOTS = [
+    { key: 'insurance', icon: '🛡️', labelKey: 'slotInsurance' },
+    { key: 'car_tax', icon: '🚗', labelKey: 'slotCarTax' },
+    { key: 'inspection', icon: '🔧', labelKey: 'slotInspection' },
+    { key: 'vidange', icon: '🛢️', labelKey: 'slotVidange' },
+    { key: 'other_periodic', icon: '📌', labelKey: 'slotOtherPeriodic' }
+  ];
+
+  const defaultState = {
+    budgetItems: [],
+    dailyExpenses: [],
+    rabatExpenses: [],
+    periodicExpenses: [],
+    periodicTargets: {
+      insurance: { target: 0, nextDue: '' },
+      car_tax: { target: 0, nextDue: '' },
+      inspection: { target: 0, nextDue: '' },
+      vidange: { target: 0, nextDue: '' },
+      other_periodic: { target: 0, nextDue: '' }
+    },
+    incomes: [],
+    savings: [],
+    notes: []
+  };
+
+  let state = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === 'object') {
+        return { ...defaultState, ...saved, periodicTargets: { ...defaultState.periodicTargets, ...(saved.periodicTargets || {}) } };
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(defaultState));
+  })();
+
+  let lang = localStorage.getItem('mizaniyati_lang') || 'ar';
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let currentMonth = todayStr.slice(0, 7);
+  let selectedDay = todayStr;
+  let activeView = 'budget';
+
+  ['dailyDate', 'rabatDate', 'periodicDate', 'incomeDate', 'savingDate', 'noteDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = todayStr;
+  });
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function formatMoney(n) {
+    return Number(n || 0).toFixed(2) + ' DH';
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langBtn').textContent = lang === 'ar' ? 'FR' : 'عربي';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) el.textContent = i18n[lang][key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      if (i18n[lang][key]) el.placeholder = i18n[lang][key];
+    });
+    renderAll();
+  }
+
+  function toggleLang() {
+    lang = lang === 'ar' ? 'fr' : 'ar';
+    localStorage.setItem('mizaniyati_lang', lang);
+    applyLang();
+  }
+
+  function switchView(viewName, btn) {
+    activeView = viewName;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderAll();
+  }
+
+  function switchDailySub(sub) {
+    document.getElementById('dailySubList').style.display = sub === 'list' ? 'block' : 'none';
+    document.getElementById('dailySubCal').style.display = sub === 'cal' ? 'block' : 'none';
+    document.getElementById('tabBtnDailyList').classList.toggle('active', sub === 'list');
+    document.getElementById('tabBtnDailyCal').classList.toggle('active', sub === 'cal');
+    if (sub === 'cal') renderCalendar();
+  }
+
+  function openDailyAgenda() {
+    switchView('daily', document.querySelectorAll('.nav-item')[1]);
+    switchDailySub('list');
+  }
+
+  function changeMonth(delta) {
+    let [y, m] = currentMonth.split('-').map(Number);
+    m += delta;
+    if (m > 12) { m = 1; y++; }
+    if (m < 1) { m = 12; y--; }
+    currentMonth = `${y}-${String(m).padStart(2, '0')}`;
+    selectedDay = `${currentMonth}-01`;
+    document.getElementById('filterDailyDate').value = '';
+    renderAll();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    if (id === 'notesModal') renderNotes();
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function openItemModal(itemId = null) {
+    document.getElementById('budgetItemForm').reset();
+    document.getElementById('biEditId').value = '';
+    document.getElementById('biActual').value = '0';
+    if (itemId) {
+      const item = state.budgetItems.find(x => x.id === itemId);
+      if (item) {
+        document.getElementById('biEditId').value = item.id;
+        document.getElementById('biName').value = item.name;
+        document.getElementById('biAllocated').value = item.allocated;
+        document.getElementById('biActual').value = item.actual;
+        document.getElementById('biNature').value = item.nature || 'monthly';
+      }
+    }
+    openModal('itemModal');
+  }
+
+  function saveBudgetItem(e) {
+    e.preventDefault();
+    const editId = document.getElementById('biEditId').value;
+    const name = document.getElementById('biName').value.trim();
+    const allocated = parseFloat(document.getElementById('biAllocated').value) || 0;
+    const actual = parseFloat(document.getElementById('biActual').value) || 0;
+    const nature = document.getElementById('biNature').value;
+
+    if (editId) {
+      const idx = state.budgetItems.findIndex(x => x.id === editId);
+      if (idx !== -1) state.budgetItems[idx] = { ...state.budgetItems[idx], name, allocated, actual, nature };
+    } else {
+      const monthItems = state.budgetItems.filter(x => x.month === currentMonth);
+      const maxOrder = monthItems.length ? Math.max(...monthItems.map(x => x.order || 0)) + 1 : 1;
+      state.budgetItems.push({
+        id: 'bi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        month: currentMonth, order: maxOrder, name, allocated, actual, nature
+      });
+    }
+    closeModal('itemModal');
+    persist();
+  }
+
+  function updateItemActualInline(id, val) {
+    const idx = state.budgetItems.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const num = parseFloat(val);
+    state.budgetItems[idx].actual = isNaN(num) || num < 0 ? 0 : num;
+    persist();
+  }
+
+  function moveBudgetItem(id, dir) {
+    const monthItems = state.budgetItems.filter(x => x.month === currentMonth).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const idx = monthItems.findIndex(x => x.id === id);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= monthItems.length) return;
+    const tempOrder = monthItems[idx].order;
+    monthItems[idx].order = monthItems[swapIdx].order;
+    monthItems[swapIdx].order = tempOrder;
+    persist();
+  }
+
+  function deleteBudgetItem(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.budgetItems = state.budgetItems.filter(x => x.id !== id);
+    persist();
+  }
+
+  function copyPrevMonthItems() {
+    let [y, m] = currentMonth.split('-').map(Number);
+    m -= 1;
+    if (m < 1) { m = 12; y -= 1; }
+    const prevMonth = `${y}-${String(m).padStart(2, '0')}`;
+    const prevItems = state.budgetItems.filter(x => x.month === prevMonth);
+    if (!prevItems.length) {
+      alert(lang === 'ar' ? 'لا توجد بنود في الشهر السابق لنسخها.' : 'Aucun poste trouvé le mois précédent.');
+      return;
+    }
+    prevItems.sort((a, b) => (a.order || 0) - (b.order || 0)).forEach((item, i) => {
+      state.budgetItems.push({
+        id: 'bi_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+        month: currentMonth, order: i + 1, name: item.name, allocated: item.allocated, actual: 0, nature: item.nature || 'monthly'
+      });
+    });
+    closeModal('backupModal');
+    persist();
+  }
+
+  function saveDailyExpense(e) {
+    e.preventDefault();
+    const editId = document.getElementById('dailyEditId').value;
+    const amount = parseFloat(document.getElementById('dailyAmount').value) || 0;
+    const date = document.getElementById('dailyDate').value;
+    const category = document.getElementById('dailyCategory').value;
+    const note = document.getElementById('dailyNote').value.trim();
+
+    if (editId) {
+      const idx = state.dailyExpenses.findIndex(x => x.id === editId);
+      if (idx !== -1) state.dailyExpenses[idx] = { ...state.dailyExpenses[idx], amount, date, category, note };
+      document.getElementById('dailyEditId').value = '';
+      document.getElementById('dailySubmitBtn').innerHTML = `➕ <span>${i18n[lang].addBtn}</span>`;
+    } else {
+      state.dailyExpenses.push({ id: 'de_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), amount, date, category, note });
+    }
+    e.target.reset();
+    document.getElementById('dailyDate').value = todayStr;
+    persist();
+  }
+
+  function editDailyExpense(id) {
+    const item = state.dailyExpenses.find(x => x.id === id);
+    if (!item) return;
+    switchView('daily', document.querySelectorAll('.nav-item')[1]);
+    switchDailySub('list');
+    document.getElementById('dailyEditId').value = item.id;
+    document.getElementById('dailyAmount').value = item.amount;
+    document.getElementById('dailyDate').value = item.date;
+    document.getElementById('dailyCategory').value = item.category;
+    document.getElementById('dailyNote').value = item.note;
+    document.getElementById('dailySubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteDailyExpense(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.dailyExpenses = state.dailyExpenses.filter(x => x.id !== id);
+    persist();
+  }
+
+  function saveRabatExpense(e) {
+    e.preventDefault();
+    const editId = document.getElementById('rabatEditId').value;
+    const amount = parseFloat(document.getElementById('rabatAmount').value) || 0;
+    const date = document.getElementById('rabatDate').value;
+    const category = document.getElementById('rabatCategory').value;
+    const note = document.getElementById('rabatNote').value.trim();
+
+    if (editId) {
+      const idx = state.rabatExpenses.findIndex(x => x.id === editId);
+      if (idx !== -1) state.rabatExpenses[idx] = { ...state.rabatExpenses[idx], amount, date, category, note };
+      document.getElementById('rabatEditId').value = '';
+      document.getElementById('rabatSubmitBtn').innerHTML = `➕ <span>${i18n[lang].addBtn}</span>`;
+    } else {
+      state.rabatExpenses.push({ id: 'rb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), amount, date, category, note });
+    }
+    e.target.reset();
+    document.getElementById('rabatDate').value = todayStr;
+    persist();
+  }
+
+  function editRabatExpense(id) {
+    const item = state.rabatExpenses.find(x => x.id === id);
+    if (!item) return;
+    switchView('rabat', document.querySelectorAll('.nav-item')[2]);
+    document.getElementById('rabatEditId').value = item.id;
+    document.getElementById('rabatAmount').value = item.amount;
+    document.getElementById('rabatDate').value = item.date;
+    document.getElementById('rabatCategory').value = item.category;
+    document.getElementById('rabatNote').value = item.note;
+    document.getElementById('rabatSubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteRabatExpense(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.rabatExpenses = state.rabatExpenses.filter(x => x.id !== id);
+    persist();
+  }
+
+  function savePeriodicExpense(e) {
+    e.preventDefault();
+    const editId = document.getElementById('periodicEditId').value;
+    const slot = document.getElementById('periodicSlot').value;
+    const amount = parseFloat(document.getElementById('periodicAmount').value) || 0;
+    const date = document.getElementById('periodicDate').value;
+    const nextDue = document.getElementById('periodicNextDue').value || '';
+    const note = document.getElementById('periodicNote').value.trim();
+
+    if (nextDue) {
+      state.periodicTargets[slot] = { ...(state.periodicTargets[slot] || { target: 0, nextDue: '' }), nextDue };
+    }
+
+    if (editId) {
+      const idx = state.periodicExpenses.findIndex(x => x.id === editId);
+      if (idx !== -1) state.periodicExpenses[idx] = { ...state.periodicExpenses[idx], slot, amount, date, nextDue, note };
+      document.getElementById('periodicEditId').value = '';
+      document.getElementById('periodicSubmitBtn').innerHTML = `➕ <span>${i18n[lang].addBtn}</span>`;
+    } else {
+      state.periodicExpenses.push({ id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), slot, amount, date, nextDue, note });
+    }
+    e.target.reset();
+    document.getElementById('periodicDate').value = todayStr;
+    persist();
+  }
+
+  function editPeriodicExpense(id) {
+    const item = state.periodicExpenses.find(x => x.id === id);
+    if (!item) return;
+    switchView('periodic', document.querySelectorAll('.nav-item')[3]);
+    document.getElementById('periodicEditId').value = item.id;
+    document.getElementById('periodicSlot').value = item.slot;
+    document.getElementById('periodicAmount').value = item.amount;
+    document.getElementById('periodicDate').value = item.date;
+    document.getElementById('periodicNextDue').value = item.nextDue || '';
+    document.getElementById('periodicNote').value = item.note;
+    document.getElementById('periodicSubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deletePeriodicExpense(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.periodicExpenses = state.periodicExpenses.filter(x => x.id !== id);
+    persist();
+  }
+
+  function editPeriodicSlotTarget(slot) {
+    const cur = state.periodicTargets[slot] || { target: 0, nextDue: '' };
+    const promptMsg = lang === 'ar' ? 'حدد المبلغ المخصص / المتوقع لهذه الخانة (DH):' : 'Montant prévu / cible pour cette case (DH) :';
+    const raw = prompt(promptMsg, cur.target || 0);
+    if (raw === null) return;
+    const num = parseFloat(raw);
+    if (isNaN(num) || num < 0) return;
+
+    const dueMsg = lang === 'ar' ? 'تاريخ الاستحقاق القادم (YYYY-MM-DD أو اتركه فارغاً):' : 'Prochaine échéance (YYYY-MM-DD ou vide) :';
+    const dueRaw = prompt(dueMsg, cur.nextDue || '');
+    state.periodicTargets[slot] = { target: num, nextDue: dueRaw !== null ? dueRaw.trim() : (cur.nextDue || '') };
+    persist();
+  }
+
+  function renderPeriodicBoxes(monthPeriodic) {
+    const grid = document.getElementById('periodicFixedBoxesGrid');
+    if (!grid) return;
+    grid.innerHTML = PERIODIC_SLOTS.map(s => {
+      const slotMonthPaid = monthPeriodic.filter(x => x.slot === s.key).reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+      const slotAllPaid = state.periodicExpenses.filter(x => x.slot === s.key).reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+      const tInfo = state.periodicTargets[s.key] || { target: 0, nextDue: '' };
+      const dueText = tInfo.nextDue || i18n[lang].noDueLbl;
+      return `
+        <div class="periodic-box-card">
+          <div class="periodic-box-header">
+            <div class="periodic-box-title"><span>${s.icon}</span><span>${i18n[lang][s.labelKey]}</span></div>
+            <button class="btn btn-outline btn-sm" onclick="editPeriodicSlotTarget('${s.key}')">✏️ ${i18n[lang].setTargetBtn}</button>
+          </div>
+          <div class="periodic-box-val">${formatMoney(slotMonthPaid)} <span style="font-size:0.75rem; color:var(--muted);">(${i18n[lang].paidInMonthLbl})</span></div>
+          <div class="periodic-box-meta">
+            <div>${i18n[lang].plannedTargetLbl}: <strong>${formatMoney(tInfo.target)}</strong> • ${i18n[lang].paidAllTimeLbl}: <strong>${formatMoney(slotAllPaid)}</strong></div>
+            <div>📅 ${i18n[lang].dueLbl}: <strong>${dueText}</strong></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveIncome(e) {
+    e.preventDefault();
+    const editId = document.getElementById('incomeEditId').value;
+    const amount = parseFloat(document.getElementById('incomeAmount').value) || 0;
+    const date = document.getElementById('incomeDate').value;
+    const category = document.getElementById('incomeCategory').value;
+    const note = document.getElementById('incomeNote').value.trim();
+
+    if (editId) {
+      const idx = state.incomes.findIndex(x => x.id === editId);
+      if (idx !== -1) state.incomes[idx] = { ...state.incomes[idx], amount, date, category, note };
+      document.getElementById('incomeEditId').value = '';
+      document.getElementById('incomeSubmitBtn').innerHTML = `➕ <span>${i18n[lang].addBtn}</span>`;
+    } else {
+      state.incomes.push({ id: 'in_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), amount, date, category, note });
+    }
+    e.target.reset();
+    document.getElementById('incomeDate').value = todayStr;
+    persist();
+  }
+
+  function editIncome(id) {
+    const item = state.incomes.find(x => x.id === id);
+    if (!item) return;
+    switchView('incomes', document.querySelectorAll('.nav-item')[4]);
+    document.getElementById('incomeEditId').value = item.id;
+    document.getElementById('incomeAmount').value = item.amount;
+    document.getElementById('incomeDate').value = item.date;
+    document.getElementById('incomeCategory').value = item.category;
+    document.getElementById('incomeNote').value = item.note;
+    document.getElementById('incomeSubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteIncome(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.incomes = state.incomes.filter(x => x.id !== id);
+    persist();
+  }
+
+  function saveSaving(e) {
+    e.preventDefault();
+    const editId = document.getElementById('savingEditId').value;
+    const account = document.getElementById('savingAccount').value;
+    const op = document.getElementById('savingOp').value;
+    const amount = parseFloat(document.getElementById('savingAmount').value) || 0;
+    const date = document.getElementById('savingDate').value;
+    const note = document.getElementById('savingNote').value.trim();
+
+    if (editId) {
+      const idx = state.savings.findIndex(x => x.id === editId);
+      if (idx !== -1) state.savings[idx] = { ...state.savings[idx], account, op, amount, date, note };
+      document.getElementById('savingEditId').value = '';
+      document.getElementById('savingSubmitBtn').innerHTML = `➕ <span>${i18n[lang].addBtn}</span>`;
+    } else {
+      state.savings.push({ id: 'sv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), account, op, amount, date, note });
+    }
+    e.target.reset();
+    document.getElementById('savingDate').value = todayStr;
+    persist();
+  }
+
+  function editSaving(id) {
+    const item = state.savings.find(x => x.id === id);
+    if (!item) return;
+    switchView('savings', document.querySelectorAll('.nav-item')[5]);
+    document.getElementById('savingEditId').value = item.id;
+    document.getElementById('savingAccount').value = item.account;
+    document.getElementById('savingOp').value = item.op;
+    document.getElementById('savingAmount').value = item.amount;
+    document.getElementById('savingDate').value = item.date;
+    document.getElementById('savingNote').value = item.note;
+    document.getElementById('savingSubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteSaving(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.savings = state.savings.filter(x => x.id !== id);
+    persist();
+  }
+
+  function saveNote(e) {
+    e.preventDefault();
+    const editId = document.getElementById('noteEditId').value;
+    const type = document.getElementById('noteType').value;
+    const date = document.getElementById('noteDate').value;
+    const text = document.getElementById('noteText').value.trim();
+
+    if (editId) {
+      const idx = state.notes.findIndex(x => x.id === editId);
+      if (idx !== -1) state.notes[idx] = { ...state.notes[idx], type, date, text };
+      document.getElementById('noteEditId').value = '';
+      document.getElementById('noteSubmitBtn').innerHTML = `➕ <span>${i18n[lang].addNoteBtn}</span>`;
+    } else {
+      state.notes.push({ id: 'nt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), type, date, text });
+    }
+    e.target.reset();
+    document.getElementById('noteDate').value = todayStr;
+    persist();
+    renderNotes();
+  }
+
+  function editNote(id) {
+    const n = state.notes.find(x => x.id === id);
+    if (!n) return;
+    document.getElementById('noteEditId').value = n.id;
+    document.getElementById('noteType').value = n.type;
+    document.getElementById('noteDate').value = n.date;
+    document.getElementById('noteText').value = n.text;
+    document.getElementById('noteSubmitBtn').innerHTML = `💾 <span>${i18n[lang].updateBtn}</span>`;
+  }
+
+  function deleteNote(id) {
+    if (!confirm(i18n[lang].confirmDel)) return;
+    state.notes = state.notes.filter(x => x.id !== id);
+    persist();
+    renderNotes();
+  }
+
+  function renderNotes() {
+    const box = document.getElementById('notesList');
+    if (!state.notes.length) {
+      box.innerHTML = `<div class="empty-state">${i18n[lang].emptyMsg}</div>`;
+      return;
+    }
+    const sorted = [...state.notes].sort((a, b) => b.date.localeCompare(a.date));
+    box.innerHTML = sorted.map(n => `
+      <div class="item-row">
+        <div class="item-info">
+          <div class="item-title" style="white-space:pre-line;">${n.text}</div>
+          <div class="item-meta">
+            <span>📅 ${n.date}</span>
+            <span>• ${n.type === 'financial' ? i18n[lang].noteFin : i18n[lang].notePer}</span>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button class="mini-btn" onclick="editNote('${n.id}')">✏️</button>
+          <button class="mini-btn del" onclick="deleteNote('${n.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function getCategoryLabel(type, cat) {
+    const map = {
+      daily: { food: 'catFood', transport: 'catTransport', health: 'catHealth', books: 'catBooks', home: 'catHome', other: 'catOther' },
+      rabat: { train: 'rabTrain', meal: 'rabMeal', admin: 'rabAdmin', shopping: 'rabShop', other: 'catOther' },
+      income: { main: 'incMain', extra: 'incExtra' }
+    };
+    const key = map[type] && map[type][cat];
+    return key ? i18n[lang][key] : cat;
+  }
+
+  function renderTxList(containerId, items, type) {
+    const box = document.getElementById(containerId);
+    if (!items.length) {
+      box.innerHTML = `<div class="empty-state">${i18n[lang].emptyMsg}</div>`;
+      return;
+    }
+    const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+    box.innerHTML = sorted.map(item => {
+      let color = 'var(--expense)';
+      let prefix = '-';
+      let subtitle = getCategoryLabel(type, item.category);
+      let editFn = `editDailyExpense('${item.id}')`;
+      let delFn = `deleteDailyExpense('${item.id}')`;
+
+      if (type === 'rabat') {
+        color = 'var(--rabat)';
+        editFn = `editRabatExpense('${item.id}')`;
+        delFn = `deleteRabatExpense('${item.id}')`;
+      } else if (type === 'periodic') {
+        color = 'var(--fixed)';
+        const sObj = PERIODIC_SLOTS.find(x => x.key === item.slot);
+        subtitle = sObj ? `${sObj.icon} ${i18n[lang][sObj.labelKey]}` : item.slot;
+        if (item.nextDue) subtitle += ` • ${i18n[lang].dueLbl}: ${item.nextDue}`;
+        editFn = `editPeriodicExpense('${item.id}')`;
+        delFn = `deletePeriodicExpense('${item.id}')`;
+      } else if (type === 'income') {
+        color = 'var(--income)';
+        prefix = '+';
+        editFn = `editIncome('${item.id}')`;
+        delFn = `deleteIncome('${item.id}')`;
+      } else if (type === 'saving') {
+        color = item.op === 'withdraw' ? 'var(--expense)' : 'var(--saving)';
+        prefix = item.op === 'withdraw' ? '-' : '+';
+        subtitle = item.account === 'main' ? i18n[lang].savMainBox : i18n[lang].savGoalBox;
+        editFn = `editSaving('${item.id}')`;
+        delFn = `deleteSaving('${item.id}')`;
+      }
+
+      return `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">${item.note}</div>
+            <div class="item-meta">
+              <span>📅 ${item.date}</span>
+              <span>• ${subtitle}</span>
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="item-amount" style="color:${color}">${prefix}${formatMoney(item.amount)}</span>
+            <div class="action-btns">
+              <button class="mini-btn" onclick="${editFn}">✏️</button>
+              <button class="mini-btn del" onclick="${delFn}">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    document.getElementById('currentMonthLabel').textContent = currentMonth;
+    const yearStr = currentMonth.slice(0, 4);
+
+    const monthBudgetItems = state.budgetItems.filter(x => x.month === currentMonth).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const monthDaily = state.dailyExpenses.filter(x => x.date.startsWith(currentMonth));
+    const monthRabat = state.rabatExpenses.filter(x => x.date.startsWith(currentMonth));
+    const monthPeriodic = state.periodicExpenses.filter(x => x.date.startsWith(currentMonth));
+    const monthIncomes = state.incomes.filter(x => x.date.startsWith(currentMonth));
+    const monthSavings = state.savings.filter(x => x.date.startsWith(currentMonth));
+
+    const totalAllocatedItems = monthBudgetItems.reduce((s, x) => s + (Number(x.allocated) || 0), 0);
+    const totalActualItems = monthBudgetItems.reduce((s, x) => s + (Number(x.actual) || 0), 0);
+    const totalDailyMonth = monthDaily.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const totalRabatMonth = monthRabat.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const totalPeriodicMonth = monthPeriodic.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+    const totalIncomesMonth = monthIncomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const totalExpensesMonth = totalActualItems + totalDailyMonth + totalRabatMonth + totalPeriodicMonth;
+    const netBalanceMonth = totalIncomesMonth - totalExpensesMonth;
+
+    let savMainBal = 0, savGoalBal = 0;
+    state.savings.forEach(s => {
+      const val = s.op === 'withdraw' ? -(Number(s.amount) || 0) : (Number(s.amount) || 0);
+      if (s.account === 'main') savMainBal += val;
+      else savGoalBal += val;
+    });
+
+    document.getElementById('sumIncome').textContent = formatMoney(totalIncomesMonth);
+    document.getElementById('sumExpense').textContent = formatMoney(totalExpensesMonth);
+    document.getElementById('sumBalance').textContent = formatMoney(netBalanceMonth);
+    document.getElementById('sumSaving').textContent = formatMoney(savMainBal + savGoalBal);
+
+    document.getElementById('badgeTotalAllocated').textContent = formatMoney(totalAllocatedItems);
+    document.getElementById('badgeTotalActualItems').textContent = formatMoney(totalActualItems);
+
+    const biBox = document.getElementById('budgetItemsContainer');
+    if (!monthBudgetItems.length) {
+      biBox.innerHTML = `<div class="empty-state">${i18n[lang].emptyItemsMsg}</div>`;
+    } else {
+      biBox.innerHTML = monthBudgetItems.map((item, idx) => {
+        const alloc = Number(item.allocated) || 0;
+        const actual = Number(item.actual) || 0;
+        const diff = alloc - actual;
+        let statusClass = 'status-zero';
+        let statusLabel = `0.00 DH (${i18n[lang].statusZero})`;
+        if (diff > 0.004) {
+          statusClass = 'status-surplus';
+          statusLabel = `${i18n[lang].statusSurplus}: +${diff.toFixed(2)} DH`;
+        } else if (diff < -0.004) {
+          statusClass = 'status-deficit';
+          statusLabel = `${i18n[lang].statusDeficit}: ${diff.toFixed(2)} DH`;
+        }
+
+        const natMap = { monthly: i18n[lang].natMonthly, periodic: i18n[lang].natPeriodic, emergency: i18n[lang].natEmergency };
+        const natClass = item.nature === 'periodic' ? 'periodic' : item.nature === 'emergency' ? 'emergency' : '';
+
+        return `
+          <div class="budget-item-card">
+            <div class="bi-top">
+              <div class="bi-title-wrap">
+                <div class="bi-title">
+                  <span>${item.name}</span>
+                  <span class="bi-nature ${natClass}">${natMap[item.nature] || natMap.monthly}</span>
+                </div>
+              </div>
+              <div class="action-btns">
+                <button class="mini-btn" onclick="moveBudgetItem('${item.id}', -1)" ${idx === 0 ? 'disabled style="opacity:0.4"' : ''} title="أعلى">▲</button>
+                <button class="mini-btn" onclick="moveBudgetItem('${item.id}', 1)" ${idx === monthBudgetItems.length - 1 ? 'disabled style="opacity:0.4"' : ''} title="أسفل">▼</button>
+                <button class="mini-btn" onclick="openItemModal('${item.id}')" title="تعديل">✏️</button>
+                <button class="mini-btn del" onclick="deleteBudgetItem('${item.id}')" title="حذف">🗑️</button>
+              </div>
+            </div>
+
+            <div class="bi-metrics">
+              <div>
+                <div class="bi-metric-lbl">${i18n[lang].colAllocated}</div>
+                <div class="bi-metric-val">${formatMoney(alloc)}</div>
+              </div>
+              <div>
+                <div class="bi-metric-lbl">${i18n[lang].colActual}</div>
+                <div class="bi-metric-val" style="color:var(--expense)">${formatMoney(actual)}</div>
+              </div>
+              <div>
+                <div class="bi-metric-lbl">${i18n[lang].colRemaining}</div>
+                <div class="bi-metric-val"><span class="${statusClass}">${statusLabel}</span></div>
+              </div>
+            </div>
+
+            <div class="bi-actual-row">
+              <label style="margin:0;">${i18n[lang].actualInputLbl}</label>
+              <input type="number" step="0.01" min="0" value="${actual}" onchange="updateItemActualInline('${item.id}', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('dailyMasterCardContainer').innerHTML = `
+      <div class="budget-item-card daily-master">
+        <div class="bi-top" style="margin-bottom:4px;">
+          <div class="bi-title">🗓️ ${i18n[lang].dailyMasterTitle}</div>
+          <span class="badge badge-expense">${formatMoney(totalDailyMonth)}</span>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">${i18n[lang].dailyMasterDesc}</div>
+        <button class="btn btn-outline btn-sm" onclick="openDailyAgenda()">🗓️ ${i18n[lang].openDailyBtn}</button>
+      </div>
+    `;
+
+    document.getElementById('dailyMonthTotalBadge').textContent = formatMoney(totalDailyMonth);
+    const filterDailyDate = document.getElementById('filterDailyDate').value;
+    const shownDaily = filterDailyDate ? monthDaily.filter(x => x.date === filterDailyDate) : monthDaily;
+    renderTxList('dailyExpenseList', shownDaily, 'daily');
+
+    document.getElementById('rabatBadge').textContent = formatMoney(totalRabatMonth);
+    renderTxList('rabatList', monthRabat, 'rabat');
+
+    document.getElementById('periodicMonthTotalBadge').textContent = formatMoney(totalPeriodicMonth);
+    renderPeriodicBoxes(monthPeriodic);
+    renderTxList('periodicList', monthPeriodic, 'periodic');
+
+    document.getElementById('incomeBadge').textContent = formatMoney(totalIncomesMonth);
+    renderTxList('incomeList', monthIncomes, 'income');
+
+    document.getElementById('savMainTotal').textContent = formatMoney(savMainBal);
+    document.getElementById('savGoalTotal').textContent = formatMoney(savGoalBal);
+    renderTxList('savingList', monthSavings, 'saving');
+
+    if (activeView === 'daily') renderCalendar();
+    if (activeView === 'reports') renderReports(yearStr, monthBudgetItems, totalDailyMonth, totalRabatMonth, totalPeriodicMonth);
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    const [y, m] = currentMonth.split('-').map(Number);
+    const daysHeads = lang === 'ar'
+      ? ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
+      : ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+
+    let html = daysHeads.map(d => `<div class="cal-head">${d}</div>`).join('');
+    const firstDay = new Date(y, m - 1, 1).getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${currentMonth}-${String(d).padStart(2, '0')}`;
+      const hasOps = state.dailyExpenses.some(r => r.date === dateStr);
+      const isToday = dateStr === todayStr ? 'today' : '';
+      const isSel = dateStr === selectedDay ? 'selected' : '';
+      html += `
+        <div class="cal-day ${isToday} ${isSel}" onclick="selectCalendarDay('${dateStr}')">
+          <span>${d}</span>
+          ${hasOps ? '<span class="cal-dot"></span>' : ''}
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+
+    const dayItems = state.dailyExpenses.filter(r => r.date === selectedDay);
+    const daySum = dayItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    document.getElementById('selectedDayLabel').textContent = selectedDay;
+    document.getElementById('selectedDayTotalBadge').textContent = formatMoney(daySum);
+    renderTxList('calendarDayList', dayItems, 'daily');
+  }
+
+  function selectCalendarDay(dateStr) {
+    selectedDay = dateStr;
+    renderCalendar();
+  }
+
+  function renderReports(yearStr, monthBudgetItems, totalDailyMonth, totalRabatMonth, totalPeriodicMonth) {
+    document.getElementById('repMonthLabel').textContent = currentMonth;
+    document.getElementById('repYearLabel').textContent = yearStr;
+
+    let mRows = monthBudgetItems.map(item => {
+      const alloc = Number(item.allocated) || 0;
+      const act = Number(item.actual) || 0;
+      const diff = alloc - act;
+      const cls = diff > 0.004 ? 'status-surplus' : diff < -0.004 ? 'status-deficit' : 'status-zero';
+      return `
+        <tr>
+          <td>${item.name}</td>
+          <td class="num-cell">${alloc.toFixed(2)}</td>
+          <td class="num-cell">${act.toFixed(2)}</td>
+          <td class="num-cell"><span class="${cls}">${diff.toFixed(2)}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    mRows += `
+      <tr>
+        <td>🗓️ ${i18n[lang].dailyDetailedTab}</td>
+        <td class="num-cell">--</td>
+        <td class="num-cell">${totalDailyMonth.toFixed(2)}</td>
+        <td class="num-cell">--</td>
+      </tr>
+      <tr>
+        <td>🚄 ${i18n[lang].navRabat}</td>
+        <td class="num-cell">--</td>
+        <td class="num-cell">${totalRabatMonth.toFixed(2)}</td>
+        <td class="num-cell">--</td>
+      </tr>
+      <tr>
+        <td>🔁 ${i18n[lang].periodicBoxesTitle}</td>
+        <td class="num-cell">--</td>
+        <td class="num-cell">${totalPeriodicMonth.toFixed(2)}</td>
+        <td class="num-cell">--</td>
+      </tr>
+    `;
+    document.getElementById('monthlyReportBody').innerHTML = mRows;
+
+    let annInc = 0, annExp = 0, annSav = 0;
+    let yRows = '';
+    for (let m = 1; m <= 12; m++) {
+      const mStr = `${yearStr}-${String(m).padStart(2, '0')}`;
+      const inc = state.incomes.filter(x => x.date.startsWith(mStr)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const actItems = state.budgetItems.filter(x => x.month === mStr).reduce((s, x) => s + (Number(x.actual) || 0), 0);
+      const daily = state.dailyExpenses.filter(x => x.date.startsWith(mStr)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const rabat = state.rabatExpenses.filter(x => x.date.startsWith(mStr)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const periodic = state.periodicExpenses.filter(x => x.date.startsWith(mStr)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const sav = state.savings.filter(x => x.date.startsWith(mStr)).reduce((s, x) => s + (x.op === 'withdraw' ? -(Number(x.amount) || 0) : (Number(x.amount) || 0)), 0);
+
+      const exp = actItems + daily + rabat + periodic;
+      const bal = inc - exp;
+
+      annInc += inc;
+      annExp += exp;
+      annSav += sav;
+
+      yRows += `
+        <tr>
+          <td><strong>${mStr}</strong></td>
+          <td class="num-cell" style="color:var(--income)">${inc.toFixed(2)}</td>
+          <td class="num-cell" style="color:var(--expense)">${exp.toFixed(2)}</td>
+          <td class="num-cell" style="color:var(--accent)">${bal.toFixed(2)}</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('annIncomeVal').textContent = formatMoney(annInc);
+    document.getElementById('annExpenseVal').textContent = formatMoney(annExp);
+    document.getElementById('annBalanceVal').textContent = formatMoney(annInc - annExp);
+    document.getElementById('annSavingVal').textContent = formatMoney(annSav);
+    document.getElementById('annualReportBody').innerHTML = yRows;
+  }
+
+  let calcExpr = '';
+  function updateCalcDisplay() { document.getElementById('calcDisplay').textContent = calcExpr || '0'; }
+  function calcAppend(ch) { calcExpr += ch; updateCalcDisplay(); }
+  function calcClear() { calcExpr = ''; updateCalcDisplay(); }
+  function calcBack() { calcExpr = calcExpr.slice(0, -1); updateCalcDisplay(); }
+  function calcEval() {
+    try {
+      const res = Function('"use strict";return (' + calcExpr + ')')();
+      calcExpr = String(Number(res.toFixed(2)));
+      updateCalcDisplay();
+    } catch {
+      calcExpr = '';
+      document.getElementById('calcDisplay').textContent = 'Error';
+    }
+  }
+  function useCalcResult() {
+    calcEval();
+    const val = parseFloat(calcExpr);
+    if (!isNaN(val)) {
+      const map = { daily: 'dailyAmount', rabat: 'rabatAmount', periodic: 'periodicAmount', incomes: 'incomeAmount', savings: 'savingAmount' };
+      const target = document.getElementById(map[activeView]);
+      if (target) target.value = val;
+      closeModal('calcModal');
+    }
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mizaniyati_backup_${todayStr}.json`;
+    a.click();
+  }
+  function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          state = { ...defaultState, ...data };
+          persist();
+          closeModal('backupModal');
+        } else {
+          alert('صيغة الملف غير متوافقة / Format incompatible');
+        }
+      } catch {
+        alert('ملف غير صالح / Fichier invalide');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  applyLang();
+</script>
+
+<div class="modal-backdrop" id="firebaseModal" onclick="if(event.target===this) closeModal('firebaseModal')">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="card-header">
+      <h3 class="card-title">☁️ <span data-i18n="fbModalTitle">المزامنة التلقائية عبر Firebase</span></h3>
+      <button class="mini-btn del" onclick="closeModal('firebaseModal')">✕</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-top:0;" data-i18n="fbModalDesc">
+      أدخل إعدادات مشروع Firebase مرة واحدة، وستظهر أي إضافة أو تعديل تلقائياً على الحاسوبين والهاتفين الآخرين مع حفظ محلي احتياطي.
+    </p>
+
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="form-group full">
+        <label>Database URL (رابط Realtime Database)</label>
+        <input type="text" id="fbDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" style="direction:ltr;" />
+      </div>
+      <div class="form-group full">
+        <label>API Key (اختياري لقاعدة البيانات المفتوحة أو الموثّقة)</label>
+        <input type="text" id="fbApiKeyInput" placeholder="AIzaSy..." style="direction:ltr;" />
+      </div>
+      <div class="form-group full">
+        <label>مسار المزامنة (اسم غرفة/ملف مشترك بين أجهزتك)</label>
+        <input type="text" id="fbRoomInput" value="mizaniyati_shared_v1" style="direction:ltr;" />
+      </div>
+      <div class="form-group full">
+        <label>أو الصق كائن firebaseConfig كاملاً هنا (يملأ الحقول تلقائياً)</label>
+        <textarea id="fbConfigPasteBox" rows="2" placeholder='{"apiKey":"...","databaseURL":"https://..."}' style="direction:ltr; font-size:0.76rem; min-height:54px;" oninput="parsePastedFirebaseConfig()"></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveAndConnectFirebase()">🚀 <span data-i18n="fbConnectBtn">حفظ وتشغيل المزامنة الفورية</span></button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="pushStateToFirebase(true)">⬆️ <span data-i18n="fbPushNowBtn">رفع الآن</span></button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="disconnectFirebase()">🔌 <span data-i18n="fbDisconnectBtn">فصل</span></button>
+    </div>
+
+    <div id="fbSyncStatusBox" style="font-size:0.8rem; font-weight:700; color:var(--primary); background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:8px 10px;">
+      الحالة: جاهز للربط • يعمل محلياً حتى يتم إدخال رابط قاعدة البيانات
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // Standalone PWA setup (works cleanly when hosted on HTTPS / GitHub Pages)
+  (function initPWA() {
+    try {
+      const manifest = {
+        name: "ميزانيتي | Mon Budget",
+        short_name: "ميزانيتي",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f766e",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Ctext x='64' y='82' font-size='64' text-anchor='middle' fill='%23ffffff'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E",
+            sizes: "128x128",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch {}
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      const swCode = `
+        const CACHE_NAME = 'mizaniyati-fb-pwa-v1';
+        self.addEventListener('install', event => {
+          self.skipWaiting();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([self.location.href])));
+        });
+        self.addEventListener('activate', event => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', event => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            caches.match(event.request).then(cached => cached || fetch(event.request).then(resp => {
+              const copy = resp.clone();
+              caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
+              return resp;
+            }).catch(() => cached))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  })();
+
+  const FB_CFG_KEY = 'mizaniyati_fb_config_v1';
+  let fbConfig = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(FB_CFG_KEY)) || { databaseURL: '', apiKey: '', room: 'mizaniyati_shared_v1' };
+    } catch {
+      return { databaseURL: '', apiKey: '', room: 'mizaniyati_shared_v1' };
+    }
+  })();
+
+  let lastUpdatedAt = Number(localStorage.getItem('mizaniyati_last_updated_at') || 0);
+  let isApplyingRemoteState = false;
+  let fbPollTimer = null;
+  let fbPushTimer = null;
+  let lastRemoteFingerprint = '';
+
+  function setFbStatus(text, mode = '') {
+    const box = document.getElementById('fbSyncStatusBox');
+    if (box) box.textContent = text;
+    const dot = document.getElementById('fbDot');
+    if (dot) {
+      dot.classList.remove('online', 'error');
+      if (mode) dot.classList.add(mode);
+    }
+  }
+
+  function loadFbInputs() {
+    const urlEl = document.getElementById('fbDbUrlInput');
+    const keyEl = document.getElementById('fbApiKeyInput');
+    const roomEl = document.getElementById('fbRoomInput');
+    if (urlEl) urlEl.value = fbConfig.databaseURL || '';
+    if (keyEl) keyEl.value = fbConfig.apiKey || '';
+    if (roomEl) roomEl.value = fbConfig.room || 'mizaniyati_shared_v1';
+  }
+
+  function parsePastedFirebaseConfig() {
+    const raw = (document.getElementById('fbConfigPasteBox').value || '').trim();
+    if (!raw) return;
+    const urlMatch = raw.match(/databaseURL\s*:\s*["']([^"']+)["']/) || raw.match(/(https:\/\/[a-zA-Z0-9.-]+firebaseio\.com[^\s"']*)/);
+    const keyMatch = raw.match(/apiKey\s*:\s*["']([^"']+)["']/);
+    if (urlMatch && urlMatch[1]) {
+      document.getElementById('fbDbUrlInput').value = urlMatch[1].trim().replace(/\/+$/, '');
+    }
+    if (keyMatch && keyMatch[1]) {
+      document.getElementById('fbApiKeyInput').value = keyMatch[1].trim();
+    }
+  }
+
+  function getFirebaseRestUrl() {
+    const base = (fbConfig.databaseURL || '').trim().replace(/\/+$/, '');
+    const room = (fbConfig.room || 'mizaniyati_shared_v1').trim().replace(/^\/+|\/+$/g, '');
+    if (!base) return '';
+    const authParam = fbConfig.apiKey ? `?auth=${encodeURIComponent(fbConfig.apiKey)}` : '';
+    return `${base}/${encodeURIComponent(room)}.json${authParam}`;
+  }
+
+  function saveAndConnectFirebase() {
+    const dbUrl = (document.getElementById('fbDbUrlInput').value || '').trim().replace(/\/+$/, '');
+    const apiKey = (document.getElementById('fbApiKeyInput').value || '').trim();
+    const room = (document.getElementById('fbRoomInput').value || 'mizaniyati_shared_v1').trim() || 'mizaniyati_shared_v1';
+
+    if (!dbUrl) {
+      alert(lang === 'ar' ? 'يرجى إدخال رابط Database URL أولاً.' : 'Veuillez saisir l’URL de la base Firebase.');
+      return;
+    }
+
+    fbConfig = { databaseURL: dbUrl, apiKey, room };
+    localStorage.setItem(FB_CFG_KEY, JSON.stringify(fbConfig));
+    startFirebaseSyncLoop();
+    pushStateToFirebase(true);
+    pullStateFromFirebase(true);
+  }
+
+  function disconnectFirebase() {
+    fbConfig = { databaseURL: '', apiKey: '', room: 'mizaniyati_shared_v1' };
+    localStorage.removeItem(FB_CFG_KEY);
+    if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+    setFbStatus(lang === 'ar' ? 'تم فصل Firebase • العمل بالوضع المحلي.' : 'Firebase déconnecté • Mode local.', '');
+  }
+
+  async function pushStateToFirebase(force = false) {
+    const endpoint = getFirebaseRestUrl();
+    if (!endpoint) return;
+    const nowTs = Date.now();
+    lastUpdatedAt = nowTs;
+    localStorage.setItem('mizaniyati_last_updated_at', String(nowTs));
+
+    const payload = {
+      updatedAt: nowTs,
+      data: state
+    };
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      lastRemoteFingerprint = JSON.stringify(payload);
+      setFbStatus(
+        (lang === 'ar' ? 'متصل بـ Firebase • تمت المزامنة ' : 'Connecté Firebase • Sync ') + new Date().toLocaleTimeString(),
+        'online'
+      );
+    } catch (err) {
+      if (force) {
+        setFbStatus(
+          (lang === 'ar' ? 'تعذر الرفع (تحقق من الرابط أو قواعد Firebase): ' : 'Erreur sync Firebase : ') + err.message,
+          'error'
+        );
+      } else {
+        setFbStatus(
+          lang === 'ar' ? 'محفوظ محلياً • بانتظار الاتصال بـ Firebase' : 'Sauvegardé localement • En attente Firebase',
+          ''
+        );
+      }
+    }
+  }
+
+  async function pullStateFromFirebase(manual = false) {
+    const endpoint = getFirebaseRestUrl();
+    if (!endpoint) return;
+    try {
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.text();
+      if (!raw || raw === 'null') {
+        if (manual) pushStateToFirebase(true);
+        setFbStatus(
+          (lang === 'ar' ? 'متصل بـ Firebase (غرفة جديدة) • ' : 'Connecté Firebase • ') + new Date().toLocaleTimeString(),
+          'online'
+        );
+        return;
+      }
+
+      if (raw === lastRemoteFingerprint) {
+        setFbStatus(
+          (lang === 'ar' ? 'متصل بـ Firebase • متزامن مع جميع الأجهزة ' : 'Connecté Firebase • Synchronisé ') + new Date().toLocaleTimeString(),
+          'online'
+        );
+        return;
+      }
+
+      const parsed = JSON.parse(raw);
+      const remoteTs = Number(parsed && parsed.updatedAt ? parsed.updatedAt : 0);
+      const remoteData = parsed && parsed.data ? parsed.data : (parsed && typeof parsed === 'object' ? parsed : null);
+
+      if (remoteData && (remoteTs > lastUpdatedAt || manual)) {
+        lastUpdatedAt = remoteTs || Date.now();
+        localStorage.setItem('mizaniyati_last_updated_at', String(lastUpdatedAt));
+        lastRemoteFingerprint = raw;
+
+        isApplyingRemoteState = true;
+        state = {
+          ...defaultState,
+          ...remoteData,
+          periodicTargets: {
+            ...defaultState.periodicTargets,
+            ...(remoteData.periodicTargets || {})
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        isApplyingRemoteState = false;
+      }
+
+      setFbStatus(
+        (lang === 'ar' ? 'متصل بـ Firebase • آخر تحديث ' : 'Connecté Firebase • Mis à jour ') + new Date().toLocaleTimeString(),
+        'online'
+      );
+    } catch (err) {
+      if (manual) {
+        setFbStatus(
+          (lang === 'ar' ? 'خطأ في جلب البيانات من Firebase: ' : 'Erreur lecture Firebase : ') + err.message,
+          'error'
+        );
+      }
+    }
+  }
+
+  function startFirebaseSyncLoop() {
+    if (fbPollTimer) clearInterval(fbPollTimer);
+    if (!getFirebaseRestUrl()) return;
+    pullStateFromFirebase(false);
+    fbPollTimer = setInterval(() => {
+      if (!document.hidden) pullStateFromFirebase(false);
+    }, 5000);
+  }
+
+  const _origPersistFb = persist;
+  persist = function() {
+    _origPersistFb();
+    if (!isApplyingRemoteState && getFirebaseRestUrl()) {
+      clearTimeout(fbPushTimer);
+      fbPushTimer = setTimeout(() => {
+        pushStateToFirebase(false);
+      }, 300);
+    }
+  };
+
+  window.addEventListener('focus', () => {
+    if (getFirebaseRestUrl()) pullStateFromFirebase(false);
+  });
+
+  loadFbInputs();
+  if (getFirebaseRestUrl()) {
+    startFirebaseSyncLoop();
+  }
+</script>
+
+</body>
+</html>
